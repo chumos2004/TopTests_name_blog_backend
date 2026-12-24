@@ -1,0 +1,353 @@
+swagger: "2.0"
+info:
+  description: "API приложения TopTest – лента размещения постов. Реализованы функции из ТЗ: регистрация, авторизация, публикация и просмотр постов."
+  version: "1.0.0"
+  title: "TopTest Blog API"
+host: "localhost:3000"
+basePath: "/api"
+schemes:
+  - "http"
+
+tags:
+  - name: "auth"
+    description: "Регистрация и авторизация пользователя"
+  - name: "posts"
+    description: "Публикация и просмотр постов"
+
+paths:
+
+  /registration:
+    post:
+      tags: ["auth"]
+      summary: "Регистрация пользователя"
+      description: "Создаёт пользователя. Все поля, кроме image, обязательны. firstName, lastName, username — 3–20 символов. birthDay — возраст 18–100 лет. phone — 12 символов, только цифры и + в начале. password — 8–12 символов, латиница, цифра, спецсимвол, разный регистр. username и phone уникальны. При успехе присваивается порядковый номер (id)."
+      operationId: "registerUser"
+      consumes:
+        - "multipart/form-data"
+      produces:
+        - "application/json"
+      parameters:
+        - name: "image"
+          in: "formData"
+          required: false
+          type: "file"
+          description: "Аватар пользователя (New Avatar)"
+        - name: "firstName"
+          in: "formData"
+          required: true
+          type: "string"
+          minLength: 3
+          maxLength: 20
+        - name: "lastName"
+          in: "formData"
+          required: true
+          type: "string"
+          minLength: 3
+          maxLength: 20
+        - name: "username"
+          in: "formData"
+          required: true
+          type: "string"
+          minLength: 3
+          maxLength: 20
+          pattern: "^[A-Za-z0-9]{3,20}$"
+          description: "Логин: латиница и цифры, без спецсимволов"
+        - name: "phone"
+          in: "formData"
+          required: true
+          type: "string"
+          pattern: "^\\+[0-9]{11}$"
+          description: "12 символов, только цифры и + в начале"
+        - name: "birthDay"
+          in: "formData"
+          required: true
+          type: "string"
+          format: "date"
+          description: "Дата рождения ГГГГ-ММ-ДД. Возраст 18–100 лет"
+        - name: "password"
+          in: "formData"
+          required: true
+          type: "string"
+          minLength: 8
+          maxLength: 12
+          description: "8–12 символов: латиница, цифра, спецсимвол, буквы в разном регистре"
+      responses:
+        "200":
+          description: "Пользователь создан"
+          schema:
+            $ref: "#/definitions/RegisterResponse"
+        "400":
+          description: "Ошибка валидации"
+          schema:
+            $ref: "#/definitions/ValidationErrorResponse"
+        "500":
+          description: "Ошибка сервера"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+  /login:
+    post:
+      tags: ["auth"]
+      summary: "Авторизация пользователя"
+      description: "Проверяет пару логин и пароль. Логин — латиница и цифры, 3–20 символов, без спецсимволов. Пароль — 8–12 символов. При неверных кредах — 401."
+      operationId: "loginUser"
+      consumes:
+        - "application/json"
+      produces:
+        - "application/json"
+      parameters:
+        - in: "body"
+          name: "body"
+          required: true
+          schema:
+            $ref: "#/definitions/LoginRequest"
+      responses:
+        "200":
+          description: "Успешная авторизация"
+          schema:
+            $ref: "#/definitions/LoginResponse"
+        "400":
+          description: "Не переданы username или password"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        "401":
+          description: "Неверный логин или пароль"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        "500":
+          description: "Ошибка сервера"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+  /createPost:
+    post:
+      tags: ["posts"]
+      summary: "Создание нового поста"
+      description: "Создаёт пост. Поля title, description, content обязательны. title — до 40 символов, description — до 100, content — до 1000. image не обязателен: png, jpg, jpeg, до 2Mb."
+      operationId: "createPost"
+      consumes:
+        - "multipart/form-data"
+      produces:
+        - "application/json"
+      parameters:
+        - name: "image"
+          in: "formData"
+          required: false
+          type: "file"
+          description: "Изображение поста (png, jpg, jpeg, до 2Mb)"
+        - name: "title"
+          in: "formData"
+          required: true
+          type: "string"
+          minLength: 1
+          maxLength: 40
+        - name: "description"
+          in: "formData"
+          required: true
+          type: "string"
+          minLength: 1
+          maxLength: 100
+        - name: "content"
+          in: "formData"
+          required: true
+          type: "string"
+          minLength: 1
+          maxLength: 1000
+      responses:
+        "200":
+          description: "Пост создан"
+          schema:
+            $ref: "#/definitions/PostItemResponse"
+        "400":
+          description: "Невозможно создать пост, заполните поля"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        "403":
+          description: "Необходимо авторизоваться"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        "500":
+          description: "Ошибка сервера"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+      security:
+        - api_key: []
+
+  /posts:
+    get:
+      tags: ["posts"]
+      summary: "Получение списка постов"
+      description: "Возвращает массив созданных постов, отсортированных по дате создания (последние сверху)."
+      operationId: "getPosts"
+      produces:
+        - "application/json"
+      responses:
+        "200":
+          description: "Список постов"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Post"
+        "403":
+          description: "Необходимо авторизоваться"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        "500":
+          description: "Ошибка сервера"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+      security:
+        - api_key: []
+
+  /posts/{post_id}:
+    get:
+      tags: ["posts"]
+      summary: "Получение поста по ID"
+      description: "Детальное отображение поста: дата публикации, title, фото, content. Если картинки нет — заглушка."
+      operationId: "getPostById"
+      produces:
+        - "application/json"
+      parameters:
+        - name: "post_id"
+          in: "path"
+          required: true
+          type: "integer"
+          format: "int64"
+      responses:
+        "200":
+          description: "Пост"
+          schema:
+            $ref: "#/definitions/Post"
+        "403":
+          description: "Необходимо авторизоваться"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        "404":
+          description: "Такого поста не существует"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+        "500":
+          description: "Ошибка сервера"
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+      security:
+        - api_key: []
+
+securityDefinitions:
+  api_key:
+    type: "apiKey"
+    name: "X-Auth-Token"
+    in: "header"
+    description: "Токен пользователя, полученный при /login"
+
+definitions:
+
+  RegisterResponse:
+    type: "object"
+    properties:
+      item:
+        type: "object"
+        properties:
+          id:
+            type: "integer"
+          username:
+            type: "string"
+          status:
+            type: "string"
+            enum: ["active", "inactive"]
+
+  LoginRequest:
+    type: "object"
+    required:
+      - "username"
+      - "password"
+    properties:
+      username:
+        type: "string"
+        minLength: 3
+        maxLength: 20
+        pattern: "^[A-Za-z0-9]{3,20}$"
+        example: "ivan_blogger"
+      password:
+        type: "string"
+        minLength: 8
+        maxLength: 12
+        example: "Password1!"
+
+  LoginResponse:
+    type: "object"
+    properties:
+      id:
+        type: "integer"
+      username:
+        type: "string"
+      token:
+        type: "string"
+      roles:
+        type: "array"
+        items:
+          type: "string"
+        example: ["R_USER"]
+
+  Post:
+    type: "object"
+    properties:
+      id:
+        type: "integer"
+      title:
+        type: "string"
+      description:
+        type: "string"
+      content:
+        type: "string"
+      authorId:
+        type: "integer"
+      mainImage:
+        $ref: "#/definitions/MainImage"
+      createdAt:
+        type: "string"
+
+  MainImage:
+    type: "object"
+    properties:
+      id:
+        type: "integer"
+      cdnUrl:
+        type: "string"
+
+  PostItemResponse:
+    type: "object"
+    properties:
+      item:
+        $ref: "#/definitions/Post"
+
+  ValidationErrorResponse:
+    type: "object"
+    properties:
+      error:
+        type: "string"
+        example: "validation unsuccessful"
+      code:
+        type: "integer"
+        example: 400
+      message:
+        type: "array"
+        items:
+          type: "object"
+          properties:
+            message:
+              type: "string"
+            path:
+              type: "string"
+            code:
+              type: "string"
+
+  ErrorResponse:
+    type: "object"
+    properties:
+      error:
+        type: "string"
+      code:
+        type: "integer"
+      message:
+        type: "string"

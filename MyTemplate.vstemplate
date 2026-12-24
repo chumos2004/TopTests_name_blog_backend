@@ -1,0 +1,30 @@
+<VSTemplate Version="3.0.0" xmlns="http://schemas.microsoft.com/developer/vstemplate/2005" Type="Project">
+  <TemplateData>
+    <Name>blog_backend</Name>
+    <Description>шаблон</Description>
+    <ProjectType>VC</ProjectType>
+    <ProjectSubType>
+    </ProjectSubType>
+    <SortOrder>1000</SortOrder>
+    <CreateNewFolder>true</CreateNewFolder>
+    <DefaultName>blog_backend</DefaultName>
+    <ProvideDefaultName>true</ProvideDefaultName>
+    <LocationField>Enabled</LocationField>
+    <EnableLocationBrowseButton>true</EnableLocationBrowseButton>
+    <Icon>__TemplateIcon.ico</Icon>
+  </TemplateData>
+  <TemplateContent>
+    <Project TargetFileName="blog_backend.vcxproj" File="blog_backend.vcxproj" ReplaceParameters="true">
+      <ProjectItem ReplaceParameters="false" TargetFileName="$projectname$.vcxproj.filters">blog_backend.vcxproj.filters</ProjectItem>
+      <ProjectItem ReplaceParameters="false" TargetFileName="db.cpp">db.cpp</ProjectItem>
+      <ProjectItem ReplaceParameters="false" TargetFileName="handlers.cpp">handlers.cpp</ProjectItem>
+      <ProjectItem ReplaceParameters="false" TargetFileName="main.cpp">main.cpp</ProjectItem>
+      <ProjectItem ReplaceParameters="false" TargetFileName="db.hpp">db.hpp</ProjectItem>
+      <ProjectItem ReplaceParameters="false" TargetFileName="handlers.hpp">handlers.hpp</ProjectItem>
+      <ProjectItem ReplaceParameters="false" TargetFileName="httplib.h">httplib.h</ProjectItem>
+      <ProjectItem ReplaceParameters="false" TargetFileName="json.hpp">json.hpp</ProjectItem>
+      <ProjectItem ReplaceParameters="false" TargetFileName="models.hpp">models.hpp</ProjectItem>
+      <ProjectItem ReplaceParameters="false" TargetFileName="swagger.yaml">swagger.yaml</ProjectItem>
+    </Project>
+  </TemplateContent>
+</VSTemplate>
